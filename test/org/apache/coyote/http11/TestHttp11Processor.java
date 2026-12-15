@@ -1971,8 +1971,36 @@ public class TestHttp11Processor extends TomcatBaseTest {
 
         client.connect();
         client.processRequest();
-        Assert.assertTrue(client.isResponse200());
-        Assert.assertTrue(client.getResponseBody().contains("test - data"));
+        Assert.assertTrue(client.isResponse400());
+    }
+
+
+    @Test
+    public void testWithTEChunkedAndContentLengthHttp10() throws Exception {
+
+        getTomcatInstanceTestWebapp(false, true);
+
+        // @formatter:off
+        String request =
+                "POST /test/echo-params.jsp HTTP/1.0" + CRLF +
+                "Host: any" + CRLF +
+                "Content-Length: 4" + CRLF +
+                "Transfer-encoding: chunked" + CRLF +
+                SimpleHttpClient.HTTP_HEADER_CONTENT_TYPE_FORM_URL_ENCODING +
+                "Connection: close" + CRLF +
+                CRLF +
+                "9" + CRLF +
+                "test=data" + CRLF +
+                "0" + CRLF +
+                CRLF;
+        // @formatter:on
+
+        Client client = new Client(getPort());
+        client.setRequest(new String[] { request });
+
+        client.connect();
+        client.processRequest();
+        Assert.assertTrue(client.isResponse400());
     }
 
 
